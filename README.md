@@ -16,12 +16,7 @@ A daily, filtered list of high-risk security advisories for network gear from **
 ## Latest advisories
 
 <!-- WATCH:START -->
-_Last run: 2026-12-15 (UTC). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
-
-| Date | Vendor | Product | CVE | Severity | Exploited? | Fix |
-|---|---|---|---|---|---|---|
-| 2026-12-15 | Palo Alto | An improper validation vulnerability in the SAML authenticat | CVE-2026-0342 | High (8.3) | **Yes** | [Vendor advisory (CISA due 2026-12-24)](https://security.paloaltonetworks.com/CVE-2026-0342) |
-| 2026-12-15 | Cisco | A vulnerability in the Anti-Spam engine of Cisco AsyncOS Sof | CVE-2026-131530 | Medium (6.5) | **Yes** | [Vendor advisory (CISA due 2026-12-12)](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW) |
+_Nothing recorded yet._
 <!-- WATCH:END -->
 
 ## Using the data

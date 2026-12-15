@@ -20,7 +20,7 @@ def cve(cve_id, cna, product, severity, score=9.0, version="cvssMetricV31", url=
             "sourceIdentifier": cna,
             "published": published,
             "descriptions": [{"lang": "en", "value": f"{product}: test issue."}],
-            "affected": [{"vendor": "x", "product": product}],
+            "affected": [{"source": cna, "affectedData": [{"vendor": "x", "product": product}]}],
             "metrics": {version: [{"source": cna, "type": "Secondary",
                                    "cvssData": {"baseSeverity": severity, "baseScore": score}}]},
             "references": [{"url": url or "https://example.org/x"}],

@@ -115,8 +115,9 @@ def severity_of(cve: dict) -> tuple[str, float | None]:
 
 def product_of(cve: dict) -> str:
     names: list[str] = []
+    # NVD nests the vendor's list as affected[].affectedData[].product.
     for block in cve.get("affected") or []:
-        items = block if isinstance(block, list) else [block]
+        items = (block or {}).get("affectedData") or [block]
         for item in items:
             name = (item or {}).get("product")
             if name and name not in names:
