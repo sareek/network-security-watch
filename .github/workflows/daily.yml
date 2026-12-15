@@ -48,5 +48,5 @@ jobs:
             exit 0
           fi
           rows=$(python -c "import json,sys;d=json.load(open('data/advisories.json'));print(sum(r['recorded']=='$(date -u +%F)' for r in d))")
-          git commit -m "Watch $(date -u +%F): ${rows} new high/critical network advisories"
+          git commit -m "Watch $(date -u +%F): ${rows} new network gear advisories"
           git push
