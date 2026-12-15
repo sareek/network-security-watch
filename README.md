@@ -1,43 +1,75 @@
 # Network Security Watch
 
-A daily, filtered list of high-risk security advisories for network gear from **Cisco**, **Juniper** and **Palo Alto Networks**, with the ones already exploited in the wild flagged first.
+<!-- TODAY:START -->
+### Today's news: Tuesday, Dec 15, 2026
 
-**Problem:** network admins check several vendor sites by hand, so serious router and firewall flaws can go unpatched for days.
-**Contribution:** one daily table of high and critical network gear advisories, cross-checked against CISA's Known Exploited Vulnerabilities (KEV) catalog.
+Nothing new today. No new high or critical warnings for Cisco, Juniper or Palo Alto gear.
 
-## How it works
+Last news before today: Monday, Dec 14, 2026, 2 warnings ([details](data/2026-12-14.md)).
+Checked Dec 15, 2026, 12:43 PM Eastern. [Today's full report](data/2026-12-15.md).
 
-- A GitHub Actions job runs once a day (`.github/workflows/daily.yml`).
-- `scripts/watch.py` pulls new CVE records published by each vendor's own security team (through the NVD CVE API) and the CISA KEV catalog.
-- It keeps only **High** and **Critical** items, plus any Cisco, Juniper or Palo Alto CVE newly added to CISA KEV, whatever its age.
-- It writes a dated file in `data/` every day, even when nothing new came out, updates the table below, and appends to `data/advisories.json` for other scripts to read.
-- Python standard library only. No API keys needed (an optional `NVD_API_KEY` secret makes it faster).
+_How to read this: **Severity** is the vendor's own rating (Critical is worst). **Attackers are already using it** means it is on CISA's Known Exploited list, so patch those first. **Vendor fix** opens the vendor's page with the fixed software versions._
+<!-- TODAY:END -->
 
-## Latest advisories
+## Browse by day
+
+<!-- DAYS:START -->
+- [Today (Tue, Dec 15, 2026)](data/2026-12-15.md): nothing new
+- [Yesterday (Mon, Dec 14, 2026)](data/2026-12-14.md): 2 warnings, 2 already being attacked
+
+Older days: [all days](data/INDEX.md).
+<!-- DAYS:END -->
+
+## How to use this repo
+
+**What it is:** every morning it checks Cisco, Juniper and Palo Alto Networks for new serious security warnings about their routers, switches and firewalls, and lists them here. You don't need to visit four websites.
+
+**Where to look:**
+1. **Today's news** at the top of this page: what came out today, in plain words.
+2. **Browse by day**: click any day to see that day's report. Each report has links to the previous day and the next day.
+3. **All warnings table** below: everything found so far in one table.
+4. **[data/advisories.json](data/advisories.json)**: the same list as data, for scripts.
+
+**What the words mean:**
+- **Severity:** how bad the vendor says it is. Critical is the worst, then High. Lower ones are left out unless attackers are already using them.
+- **Attackers are already using it / Exploited:** the flaw is on CISA's Known Exploited Vulnerabilities list, so real attacks have been seen. Fix these first.
+- **Patch by:** the deadline CISA gives US government agencies. A good target for everyone else too.
+- **Vendor fix:** opens the vendor's own page, which lists the fixed software versions.
+
+**If your gear is listed:**
+1. Open the **Vendor fix** link and check whether your software version is affected.
+2. If it is, plan the upgrade. If it says "attackers are already using it", do it as soon as you can, or apply the vendor's workaround until you can.
+3. Always go by the vendor's page, not this summary.
+
+## All warnings
 
 <!-- WATCH:START -->
-_Last run: 2026-12-15 (UTC). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
+_Last checked Dec 15, 2026, 12:43 PM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
 
 | Date | Vendor | Product | CVE | Severity | Exploited? | Fix |
 |---|---|---|---|---|---|---|
-| 2026-12-15 | Palo Alto | Cloud NGFW, PAN-OS +more | CVE-2026-0342 | High (8.3) | **Yes** | [Vendor advisory (CISA due 2026-12-24)](https://security.paloaltonetworks.com/CVE-2026-0342) |
-| 2026-12-15 | Cisco | Cisco Secure Email | CVE-2026-131530 | Medium (6.5) | **Yes** | [Vendor advisory (CISA due 2026-12-12)](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW) |
+| 2026-12-14 | Palo Alto | Cloud NGFW, PAN-OS +more | CVE-2026-0342 | High (8.3) | **Yes** | [Vendor advisory (CISA due 2026-12-24)](https://security.paloaltonetworks.com/CVE-2026-0342) |
+| 2026-12-14 | Cisco | Cisco Secure Email | CVE-2026-131530 | Medium (6.5) | **Yes** | [Vendor advisory (CISA due 2026-12-12)](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW) |
 <!-- WATCH:END -->
 
-## Using the data
+## How it works
+
+- A GitHub Actions job runs every morning (`.github/workflows/daily.yml`), with a backup run later in the day in case GitHub skips the first one.
+- `scripts/watch.py` reads new CVE records published by each vendor's own security team (through the [NVD CVE API](https://nvd.nist.gov/developers/vulnerabilities)) and the [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) catalog.
+- It keeps only High and Critical items, plus any Cisco, Juniper or Palo Alto flaw newly added to CISA's exploited list, whatever its age.
+- It writes a dated report in `data/` every day, even when nothing new came out. All dates and times are US Eastern.
+- Python standard library only. No API keys needed (an optional `NVD_API_KEY` secret makes it faster).
+
+### Use the data in a script
 
 ```bash
-curl -s https://raw.githubusercontent.com/<owner>/<repo>/main/data/advisories.json \
+curl -s https://raw.githubusercontent.com/sareek/network-security-watch/main/data/advisories.json \
   | jq '.[] | select(.exploited) | {cve, vendor, product, severity}'
 ```
 
-Each row has: `cve`, `published`, `recorded`, `vendor`, `product`, `severity`, `score`, `exploited`, `summary`, `fix` (link to the vendor's advisory).
-
-## Run it yourself
+### Run it yourself
 
 ```bash
 python3 scripts/watch.py --days 3
 python3 -m unittest discover -s tests
 ```
-
-Data comes from public sources: [NVD](https://nvd.nist.gov/developers/vulnerabilities) and [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog). Always confirm fixes in the vendor's own advisory before acting.

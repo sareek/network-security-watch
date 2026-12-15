@@ -30,6 +30,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+EASTERN = ZoneInfo("America/New_York")
 
 NVD_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
@@ -62,6 +65,14 @@ KEEP_SEVERITIES = {"CRITICAL", "HIGH"}
 SEVERITY_ORDER = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3, "": 4}
 README_START = "<!-- WATCH:START -->"
 README_END = "<!-- WATCH:END -->"
+TODAY_START = "<!-- TODAY:START -->"
+TODAY_END = "<!-- TODAY:END -->"
+DAYS_START = "<!-- DAYS:START -->"
+DAYS_END = "<!-- DAYS:END -->"
+NAV_START = "<!-- NAV:START -->"
+NAV_END = "<!-- NAV:END -->"
+README_DAYS = 14
+DAY_FILE = re.compile(r"^\d{4}-\d{2}-\d{2}\.md$")
 README_ROWS = 60
 USER_AGENT = "network-security-watch/1.0 (+https://github.com)"
 
@@ -241,8 +252,8 @@ def table(rows: list[dict], date_key: str) -> str:
     return "\n".join(lines)
 
 
-def daily_markdown(day: str, rows: list[dict], errors: list[str], window_days: int) -> str:
-    out = [f"# Network security watch: {day}", ""]
+def daily_markdown(day: str, rows: list[dict], errors: list[str], window_days: int, checked: str) -> str:
+    out = [f"# Network security watch: {nice_date(day)}", "", f"_All dates and times are US Eastern. Last checked {checked}._", ""]
     if rows:
         exploited = sum(r["exploited"] for r in rows)
         out.append(
@@ -270,21 +281,137 @@ def daily_markdown(day: str, rows: list[dict], errors: list[str], window_days: i
     return "\n".join(out) + "\n"
 
 
-def update_readme(readme: Path, all_rows: list[dict], day: str) -> None:
+def nice_date(day: str) -> str:
+    d = dt.date.fromisoformat(day)
+    return f"{d:%A}, {d:%b} {d.day}, {d.year}"
+
+
+def short_date(day: str | None) -> str:
+    if not day:
+        return ""
+    d = dt.date.fromisoformat(day)
+    return f"{d:%b} {d.day}, {d.year}"
+
+
+def news_line(r: dict) -> str:
+    sev = r["severity"].title() or "Not rated"
+    if r["exploited"]:
+        status = "**attackers are already using it**"
+        due = f"CISA says patch by {short_date(r.get('kev_due'))}" if r.get("kev_due") else "patch now"
+    else:
+        status = "no attacks reported yet"
+        due = "patch at your next update window"
+    return (f"- **{r['vendor']} {r['product']}** ({r['cve']}): {sev} severity, {status}. "
+            f"{due.capitalize()}. [Vendor fix]({r['fix']})")
+
+
+def today_block(all_rows: list[dict], day: str, checked: str, errors: list[str]) -> str:
+    today = [r for r in all_rows if r["recorded"] == day]
+    today.sort(key=sort_key)
+    lines = [f"### Today's news: {nice_date(day)}", ""]
+    if today:
+        lines.append(f"{len(today)} new warning{'s' if len(today) != 1 else ''} for Cisco, Juniper or Palo Alto gear:")
+        lines.append("")
+        lines += [news_line(r) for r in today]
+    else:
+        lines.append("Nothing new today. No new high or critical warnings for Cisco, Juniper or Palo Alto gear.")
+    if errors:
+        lines += ["", f"Note: {len(errors)} source{'s' if len(errors) != 1 else ''} could not be read this time; "
+                  "the next run will catch up. Details in today's file."]
+    earlier = sorted({r["recorded"] for r in all_rows if r["recorded"] < day}, reverse=True)
+    lines.append("")
+    if earlier:
+        prev = earlier[0]
+        n = sum(r["recorded"] == prev for r in all_rows)
+        lines.append(f"Last news before today: {nice_date(prev)}, {n} warning{'s' if n != 1 else ''} "
+                     f"([details](data/{prev}.md)).")
+    lines.append(f"Checked {checked}. [Today's full report](data/{day}.md).")
+    lines += ["", "_How to read this: **Severity** is the vendor's own rating (Critical is worst). "
+              "**Attackers are already using it** means it is on CISA's Known Exploited list, so patch those first. "
+              "**Vendor fix** opens the vendor's page with the fixed software versions._"]
+    return "\n".join(lines)
+
+
+def replace_block(text: str, start: str, end: str, body: str, after_title: bool = False) -> str:
+    block = f"{start}\n{body}\n{end}"
+    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
+    if pattern.search(text):
+        return pattern.sub(lambda _: block, text)
+    if after_title and text.startswith("# "):
+        title, _, rest = text.partition("\n")
+        return f"{title}\n\n{block}\n{rest}"
+    return text + "\n" + block + "\n"
+
+
+def day_files(data_dir: Path) -> list[str]:
+    return sorted((f.stem for f in data_dir.iterdir() if DAY_FILE.match(f.name)), reverse=True)
+
+
+def day_label(day: str, today: str) -> str:
+    d, t = dt.date.fromisoformat(day), dt.date.fromisoformat(today)
+    name = f"{d:%a}, {d:%b} {d.day}, {d.year}"
+    if d == t:
+        return f"Today ({name})"
+    if d == t - dt.timedelta(days=1):
+        return f"Yesterday ({name})"
+    return name
+
+
+def day_summary(day: str, all_rows: list[dict]) -> str:
+    rows = [r for r in all_rows if r["recorded"] == day]
+    if not rows:
+        return "nothing new"
+    hot = sum(r["exploited"] for r in rows)
+    text = f"{len(rows)} warning{'s' if len(rows) != 1 else ''}"
+    return text + (f", {hot} already being attacked" if hot else "")
+
+
+def days_list(days: list[str], today: str, all_rows: list[dict], prefix: str) -> str:
+    return "\n".join(f"- [{day_label(d, today)}]({prefix}{d}.md): {day_summary(d, all_rows)}" for d in days)
+
+
+def update_navigation(data_dir: Path, all_rows: list[dict], today: str) -> None:
+    """Previous / next / home links on every daily file, plus data/INDEX.md."""
+    days = day_files(data_dir)  # newest first
+    for i, day in enumerate(days):
+        newer = days[i - 1] if i > 0 else None
+        older = days[i + 1] if i + 1 < len(days) else None
+        links = ["[Back to today's news](../README.md)"]
+        if older:
+            links.append(f"[Previous day: {short_date(older)}]({older}.md)")
+        if newer:
+            links.append(f"[Next day: {short_date(newer)}]({newer}.md)")
+        links.append("[All days](INDEX.md)")
+        path = data_dir / f"{day}.md"
+        path.write_text(replace_block(path.read_text(), NAV_START, NAV_END, " | ".join(links), after_title=True))
+    index = ["# All days", "", "[Back to today's news](../README.md)", "",
+             "Every day the watch ran, newest first. All dates are US Eastern.", "",
+             days_list(days, today, all_rows, "")]
+    (data_dir / "INDEX.md").write_text("\n".join(index) + "\n")
+
+
+def update_readme(readme: Path, all_rows: list[dict], day: str, checked: str = "", errors: list[str] | None = None) -> None:
     text = readme.read_text()
+    text = replace_block(text, TODAY_START, TODAY_END, today_block(all_rows, day, checked, errors or []), after_title=True)
+    days = day_files(readme.parent / "data")[:README_DAYS]
+    body_days = days_list(days, day, all_rows, "data/") if days else "_No days yet._"
+    body_days += f"\n\nOlder days: [all days](data/INDEX.md)."
+    text = replace_block(text, DAYS_START, DAYS_END, body_days)
     recent = sorted(all_rows, key=lambda r: (r["recorded"], r["published"]), reverse=True)[:README_ROWS]
-    body = [f"_Last run: {day} (UTC). Newest first, last {README_ROWS} rows. "
+    body = [f"_Last checked {checked}. Date is the day each warning was added here (Eastern). Newest first, last {README_ROWS} rows. "
             "Full list in [data/advisories.json](data/advisories.json)._", ""]
     body.append(table(recent, "recorded") if recent else "_Nothing recorded yet._")
-    block = f"{README_START}\n" + "\n".join(body) + f"\n{README_END}"
-    pattern = re.compile(re.escape(README_START) + r".*?" + re.escape(README_END), re.S)
-    readme.write_text(pattern.sub(lambda _: block, text) if pattern.search(text) else text + "\n" + block + "\n")
+    readme.write_text(replace_block(text, README_START, README_END, "\n".join(body)))
 
 
 # --------------------------------------------------------------------------
 
 
-def run(root: Path, now: dt.datetime, window_days: int) -> int:
+def eastern(now_utc: dt.datetime) -> dt.datetime:
+    return now_utc.replace(tzinfo=dt.timezone.utc).astimezone(EASTERN)
+
+
+def run(root: Path, now: dt.datetime, window_days: int, skip_if_ran_today: bool = False) -> int:
     data_dir = root / "data"
     data_dir.mkdir(exist_ok=True)
     state_path = data_dir / "state.json"
@@ -292,7 +419,12 @@ def run(root: Path, now: dt.datetime, window_days: int) -> int:
     state = json.loads(state_path.read_text()) if state_path.exists() else {"seen": {}}
     all_rows = json.loads(all_path.read_text()) if all_path.exists() else []
     seen: dict = state["seen"]
-    day = now.strftime("%Y-%m-%d")
+    local = eastern(now)
+    day = local.strftime("%Y-%m-%d")
+    checked = f"{short_date(day)}, {local:%I:%M %p}".replace(", 0", ", ") + " Eastern"
+    if skip_if_ran_today and state.get("last_run_day") == day:
+        print(f"{day}: already ran today (Eastern), skipping backup run")
+        return 0
     start = now - dt.timedelta(days=window_days)
     errors: list[str] = []
 
@@ -354,11 +486,14 @@ def run(root: Path, now: dt.datetime, window_days: int) -> int:
     new_rows.sort(key=sort_key)
     all_rows.extend(new_rows)
 
-    (data_dir / f"{day}.md").write_text(daily_markdown(day, new_rows, errors, window_days))
+    day_rows = sorted([r for r in all_rows if r["recorded"] == day], key=sort_key)
+    (data_dir / f"{day}.md").write_text(daily_markdown(day, day_rows, errors, window_days, checked))
     all_path.write_text(json.dumps(all_rows, indent=2) + "\n")
     state["last_run"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    state["last_run_day"] = day
     state_path.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
-    update_readme(root / "README.md", all_rows, day)
+    update_navigation(data_dir, all_rows, day)
+    update_readme(root / "README.md", all_rows, day, checked, errors)
 
     print(f"{day}: {len(new_rows)} new rows, {len(errors)} source problems")
     for e in errors:
@@ -371,9 +506,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=Path(__file__).resolve().parent.parent, type=Path)
     parser.add_argument("--days", type=int, default=3, help="look-back window in days")
+    parser.add_argument("--skip-if-ran-today", action="store_true",
+                        help="do nothing if a run already happened today (Eastern); used by the backup schedule")
     args = parser.parse_args()
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0)
-    return run(args.root, now, args.days)
+    return run(args.root, now, args.days, args.skip_if_ran_today)
 
 
 if __name__ == "__main__":

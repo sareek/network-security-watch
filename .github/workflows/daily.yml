@@ -2,7 +2,8 @@ name: Daily network security watch
 
 on:
   schedule:
-    - cron: "17 12 * * *"   # every day, 12:17 UTC (7:17 am Eastern)
+    - cron: "17 12 * * *"   # main run, 7:17 am Eastern (6:17 am in summer)
+    - cron: "47 16 * * *"   # backup run, only does work if the main run was skipped
   workflow_dispatch:
     inputs:
       days:
@@ -33,7 +34,12 @@ jobs:
       - name: Collect advisories
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: python scripts/watch.py --days "${{ github.event.inputs.days || '3' }}"
+        run: |
+          extra=""
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "47 16 * * *" ]; then
+            extra="--skip-if-ran-today"
+          fi
+          python scripts/watch.py --days "${{ github.event.inputs.days || '3' }}" $extra
 
       - name: Commit today's results
         if: always()
@@ -47,6 +53,7 @@ jobs:
             echo "Nothing changed."
             exit 0
           fi
-          rows=$(python -c "import json,sys;d=json.load(open('data/advisories.json'));print(sum(r['recorded']=='$(date -u +%F)' for r in d))")
-          git commit -m "Watch $(date -u +%F): ${rows} new network gear advisories"
+          day=$(TZ=America/New_York date +%F)
+          rows=$(python -c "import json;d=json.load(open('data/advisories.json'));print(sum(r['recorded']=='$day' for r in d))")
+          git commit -m "Watch $day: ${rows} new network gear advisories"
           git push

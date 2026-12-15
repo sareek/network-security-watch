@@ -69,7 +69,9 @@ class WatchTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        (self.root / "README.md").write_text(f"# x\n\n{watch.README_START}\nold\n{watch.README_END}\n")
+        (self.root / "README.md").write_text(
+            f"# x\n\n{watch.TODAY_START}\nold\n{watch.TODAY_END}\n\n{watch.DAYS_START}\nold\n{watch.DAYS_END}\n\n"
+            f"{watch.README_START}\nold\n{watch.README_END}\n")
         patches = [mock.patch.object(watch, "fetch_json", side_effect=fake_fetch),
                    mock.patch.object(watch, "nvd_pause", lambda: None)]
         for p in patches:
@@ -116,6 +118,46 @@ class WatchTest(unittest.TestCase):
             LOOKUP.pop("CVE-2026-2001")
         rows = [r for r in self.rows() if r["cve"] == "CVE-2026-2001"]
         self.assertEqual([r["exploited"] for r in rows], [False, True])
+
+    def test_dates_are_eastern(self):
+        # 03:30 UTC on Dec 16 is still Dec 15 in New York.
+        watch.run(self.root, dt.datetime(2026, 12, 16, 3, 30), 3)
+        self.assertTrue((self.root / "data" / "2026-12-15.md").exists())
+        self.assertEqual({r["recorded"] for r in self.rows()}, {"2026-12-15"})
+        self.assertIn("10:30 PM Eastern", (self.root / "README.md").read_text())
+
+    def test_readme_today_block_and_navigation(self):
+        watch.run(self.root, NOW, 3)
+        watch.run(self.root, NOW + dt.timedelta(days=1), 3)
+        readme = (self.root / "README.md").read_text()
+        top = readme.split(watch.TODAY_END)[0]
+        self.assertIn("Today's news: Wednesday, Dec 16, 2026", top)
+        self.assertIn("Nothing new today", top)
+        self.assertIn("Last news before today: Tuesday, Dec 15, 2026, 3 warnings", top)
+        self.assertIn("- [Today (Wed, Dec 16, 2026)](data/2026-12-16.md): nothing new", readme)
+        self.assertIn("- [Yesterday (Tue, Dec 15, 2026)](data/2026-12-15.md): 3 warnings, 2 already being attacked", readme)
+        self.assertNotIn("old", readme)
+        older = (self.root / "data" / "2026-12-15.md").read_text()
+        self.assertIn("[Next day: Dec 16, 2026](2026-12-16.md)", older)
+        self.assertIn("[Back to today's news](../README.md)", older)
+        newer = (self.root / "data" / "2026-12-16.md").read_text()
+        self.assertIn("[Previous day: Dec 15, 2026](2026-12-15.md)", newer)
+        self.assertNotIn("Next day", newer)
+        self.assertIn("(2026-12-15.md)", (self.root / "data" / "INDEX.md").read_text())
+
+    def test_same_day_rerun_keeps_morning_items(self):
+        watch.run(self.root, NOW, 3)
+        watch.run(self.root, NOW + dt.timedelta(hours=5), 3)
+        daily = (self.root / "data" / "2026-12-15.md").read_text()
+        self.assertIn("3 new high or critical advisories", daily)
+        self.assertIn("PAN-OS", (self.root / "README.md").read_text().split(watch.TODAY_END)[0])
+
+    def test_backup_run_skips_when_already_ran(self):
+        watch.run(self.root, NOW, 3)
+        before = (self.root / "README.md").read_text()
+        with mock.patch.object(watch, "fetch_json", side_effect=AssertionError("should not fetch")):
+            self.assertEqual(watch.run(self.root, NOW + dt.timedelta(hours=4), 3, skip_if_ran_today=True), 0)
+        self.assertEqual(before, (self.root / "README.md").read_text())
 
     def test_source_failure_is_reported(self):
         def broken(url, params=None, retries=3):
