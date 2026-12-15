@@ -1,0 +1,13 @@
+{
+  "last_run": "2026-12-15T04:24:52Z",
+  "seen": {
+    "CVE-2026-0342": {
+      "exploited": true,
+      "recorded": "2026-12-15"
+    },
+    "CVE-2026-131530": {
+      "exploited": true,
+      "recorded": "2026-12-15"
+    }
+  }
+}
