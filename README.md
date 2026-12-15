@@ -6,7 +6,7 @@
 Nothing new today. No new high or critical warnings for Cisco, Juniper or Palo Alto gear.
 
 Last news before today: Monday, Dec 14, 2026, 2 warnings ([details](data/2026-12-14.md)).
-Checked Dec 15, 2026, 12:43 PM Eastern. [Today's full report](data/2026-12-15.md).
+Checked Dec 15, 2026, 12:52 PM Eastern. [Today's full report](data/2026-12-15.md).
 
 _How to read this: **Severity** is the vendor's own rating (Critical is worst). **Attackers are already using it** means it is on CISA's Known Exploited list, so patch those first. **Vendor fix** opens the vendor's page with the fixed software versions._
 <!-- TODAY:END -->
@@ -44,7 +44,7 @@ Older days: [all days](data/INDEX.md).
 ## All warnings
 
 <!-- WATCH:START -->
-_Last checked Dec 15, 2026, 12:43 PM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
+_Last checked Dec 15, 2026, 12:52 PM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
 
 | Date | Vendor | Product | CVE | Severity | Exploited? | Fix |
 |---|---|---|---|---|---|---|
