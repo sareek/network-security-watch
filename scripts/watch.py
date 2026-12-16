@@ -72,6 +72,9 @@ DAYS_END = "<!-- DAYS:END -->"
 NAV_START = "<!-- NAV:START -->"
 NAV_END = "<!-- NAV:END -->"
 README_DAYS = 14
+# Scheduled runs only count from this hour (Eastern) on. A GitHub run that
+# starts hours late, after midnight, must not open the next day's file early.
+MORNING_HOUR = 6
 DAY_FILE = re.compile(r"^\d{4}-\d{2}-\d{2}\.md$")
 README_ROWS = 60
 USER_AGENT = "network-security-watch/1.0 (+https://github.com)"
@@ -411,7 +414,23 @@ def eastern(now_utc: dt.datetime) -> dt.datetime:
     return now_utc.replace(tzinfo=dt.timezone.utc).astimezone(EASTERN)
 
 
-def run(root: Path, now: dt.datetime, window_days: int, skip_if_ran_today: bool = False) -> int:
+def ran_this_morning(state: dict, local: dt.datetime) -> bool:
+    """True if a run already happened today at or after the morning hour (Eastern)."""
+    if not state.get("last_run"):
+        return False
+    last = eastern(dt.datetime.strptime(state["last_run"], "%Y-%m-%dT%H:%M:%SZ"))
+    return last.date() == local.date() and last.hour >= MORNING_HOUR
+
+
+def scheduled_skip_reason(state: dict, local: dt.datetime) -> str | None:
+    if local.hour < MORNING_HOUR:
+        return f"it is {local:%I:%M %p} Eastern, before the {MORNING_HOUR} AM start; a late run from yesterday"
+    if ran_this_morning(state, local):
+        return "today's run already happened"
+    return None
+
+
+def run(root: Path, now: dt.datetime, window_days: int, scheduled: bool = False) -> int:
     data_dir = root / "data"
     data_dir.mkdir(exist_ok=True)
     state_path = data_dir / "state.json"
@@ -422,9 +441,11 @@ def run(root: Path, now: dt.datetime, window_days: int, skip_if_ran_today: bool 
     local = eastern(now)
     day = local.strftime("%Y-%m-%d")
     checked = f"{short_date(day)}, {local:%I:%M %p}".replace(", 0", ", ") + " Eastern"
-    if skip_if_ran_today and state.get("last_run_day") == day:
-        print(f"{day}: already ran today (Eastern), skipping backup run")
-        return 0
+    if scheduled:
+        reason = scheduled_skip_reason(state, local)
+        if reason:
+            print(f"{day}: skipping, {reason}")
+            return 0
     start = now - dt.timedelta(days=window_days)
     errors: list[str] = []
 
@@ -506,11 +527,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=Path(__file__).resolve().parent.parent, type=Path)
     parser.add_argument("--days", type=int, default=3, help="look-back window in days")
-    parser.add_argument("--skip-if-ran-today", action="store_true",
-                        help="do nothing if a run already happened today (Eastern); used by the backup schedule")
+    parser.add_argument("--scheduled", action="store_true",
+                        help="hourly schedule mode: do nothing before 6 AM Eastern or if today's run already happened")
     args = parser.parse_args()
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0)
-    return run(args.root, now, args.days, args.skip_if_ran_today)
+    return run(args.root, now, args.days, args.scheduled)
 
 
 if __name__ == "__main__":

@@ -55,7 +55,7 @@ _Last checked Dec 16, 2026, 12:59 AM Eastern. Date is the day each warning was a
 
 ## How it works
 
-- A GitHub Actions job runs every morning (`.github/workflows/daily.yml`), with a backup run later in the day in case GitHub skips the first one.
+- A GitHub Actions job is offered every hour from 6:23 AM to 5:23 PM Eastern (`.github/workflows/daily.yml`). GitHub sometimes starts scheduled jobs late or skips them, so the first one that starts does the day's work and the rest stop in seconds. A run that starts before 6 AM Eastern is a late one from the day before and does nothing.
 - `scripts/watch.py` reads new CVE records published by each vendor's own security team (through the [NVD CVE API](https://nvd.nist.gov/developers/vulnerabilities)) and the [CISA Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) catalog.
 - It keeps only High and Critical items, plus any Cisco, Juniper or Palo Alto flaw newly added to CISA's exploited list, whatever its age.
 - It writes a dated report in `data/` every day, even when nothing new came out. All dates and times are US Eastern.

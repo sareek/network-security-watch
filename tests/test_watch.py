@@ -152,12 +152,38 @@ class WatchTest(unittest.TestCase):
         self.assertIn("3 new high or critical advisories", daily)
         self.assertIn("PAN-OS", (self.root / "README.md").read_text().split(watch.TODAY_END)[0])
 
-    def test_backup_run_skips_when_already_ran(self):
-        watch.run(self.root, NOW, 3)
+    def assert_scheduled_skips(self, when):
         before = (self.root / "README.md").read_text()
+        days_before = sorted(p.name for p in (self.root / "data").glob("*.md")) if (self.root / "data").exists() else []
         with mock.patch.object(watch, "fetch_json", side_effect=AssertionError("should not fetch")):
-            self.assertEqual(watch.run(self.root, NOW + dt.timedelta(hours=4), 3, skip_if_ran_today=True), 0)
+            self.assertEqual(watch.run(self.root, when, 3, scheduled=True), 0)
         self.assertEqual(before, (self.root / "README.md").read_text())
+        days_after = sorted(p.name for p in (self.root / "data").glob("*.md")) if (self.root / "data").exists() else []
+        self.assertEqual(days_before, days_after)
+
+    def test_later_hourly_slots_skip_after_morning_run(self):
+        watch.run(self.root, NOW, 3, scheduled=True)  # 7:00 AM Eastern, does the work
+        self.assertTrue((self.root / "data" / "2026-12-15.md").exists())
+        self.assert_scheduled_skips(NOW + dt.timedelta(hours=1))
+        self.assert_scheduled_skips(NOW + dt.timedelta(hours=10))
+
+    def test_late_run_after_midnight_does_not_open_next_day(self):
+        watch.run(self.root, NOW, 3)
+        # 1:00 AM Eastern on Dec 16: a run that GitHub started many hours late.
+        self.assert_scheduled_skips(dt.datetime(2026, 12, 16, 6, 0))
+        self.assertFalse((self.root / "data" / "2026-12-16.md").exists())
+
+    def test_overnight_run_does_not_block_the_morning_run(self):
+        watch.run(self.root, dt.datetime(2026, 12, 16, 6, 0), 3)  # manual run at 1 AM Eastern
+        watch.run(self.root, dt.datetime(2026, 12, 16, 12, 23), 3, scheduled=True)
+        state = json.loads((self.root / "data" / "state.json").read_text())
+        self.assertEqual(state["last_run"], "2026-12-16T12:23:00Z")
+
+    def test_manual_run_always_works(self):
+        watch.run(self.root, NOW, 3)
+        watch.run(self.root, NOW + dt.timedelta(hours=1), 3)
+        state = json.loads((self.root / "data" / "state.json").read_text())
+        self.assertEqual(state["last_run"], "2026-12-15T13:00:00Z")
 
     def test_source_failure_is_reported(self):
         def broken(url, params=None, retries=3):
