@@ -3,10 +3,13 @@
 <!-- TODAY:START -->
 ### Today's news: Wednesday, Dec 16, 2026
 
-Nothing new today. No new high or critical warnings for Cisco, Juniper or Palo Alto gear.
+2 new warnings for Cisco, Juniper or Palo Alto gear:
+
+- **Cisco Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software** (CVE-2026-131524): Critical severity, no attacks reported yet. Patch at your next update window. [Vendor fix](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV)
+- **Cisco Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software** (CVE-2026-131525): High severity, no attacks reported yet. Patch at your next update window. [Vendor fix](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x)
 
 Last news before today: Monday, Dec 14, 2026, 2 warnings ([details](data/2026-12-14.md)).
-Checked Dec 16, 2026, 12:59 AM Eastern. [Today's full report](data/2026-12-16.md).
+Checked Dec 16, 2026, 12:48 PM Eastern. [Today's full report](data/2026-12-16.md).
 
 _How to read this: **Severity** is the vendor's own rating (Critical is worst). **Attackers are already using it** means it is on CISA's Known Exploited list, so patch those first. **Vendor fix** opens the vendor's page with the fixed software versions._
 <!-- TODAY:END -->
@@ -14,7 +17,7 @@ _How to read this: **Severity** is the vendor's own rating (Critical is worst). 
 ## Browse by day
 
 <!-- DAYS:START -->
-- [Today (Wed, Dec 16, 2026)](data/2026-12-16.md): nothing new
+- [Today (Wed, Dec 16, 2026)](data/2026-12-16.md): 2 warnings
 - [Yesterday (Tue, Dec 15, 2026)](data/2026-12-15.md): nothing new
 - [Mon, Dec 14, 2026](data/2026-12-14.md): 2 warnings, 2 already being attacked
 
@@ -45,10 +48,12 @@ Older days: [all days](data/INDEX.md).
 ## All warnings
 
 <!-- WATCH:START -->
-_Last checked Dec 16, 2026, 12:59 AM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
+_Last checked Dec 16, 2026, 12:48 PM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
 
 | Date | Vendor | Product | CVE | Severity | Exploited? | Fix |
 |---|---|---|---|---|---|---|
+| 2026-12-16 | Cisco | Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software | CVE-2026-131524 | Critical (10.0) | No | [Vendor advisory](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV) |
+| 2026-12-16 | Cisco | Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software | CVE-2026-131525 | High (7.4) | No | [Vendor advisory](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x) |
 | 2026-12-14 | Palo Alto | Cloud NGFW, PAN-OS +more | CVE-2026-0342 | High (8.3) | **Yes** | [Vendor advisory (CISA due 2026-12-24)](https://security.paloaltonetworks.com/CVE-2026-0342) |
 | 2026-12-14 | Cisco | Cisco Secure Email | CVE-2026-131530 | Medium (6.5) | **Yes** | [Vendor advisory (CISA due 2026-12-12)](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW) |
 <!-- WATCH:END -->
