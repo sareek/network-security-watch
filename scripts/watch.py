@@ -301,10 +301,15 @@ def news_line(r: dict) -> str:
     if r["exploited"]:
         status = "**attackers are already using it**"
         due = f"CISA says patch by {short_date(r.get('kev_due'))}" if r.get("kev_due") else "patch now"
+    elif r["severity"] == "CRITICAL":
+        status = "no attacks reported yet"
+        due = "patch soon"
     else:
         status = "no attacks reported yet"
         due = "patch at your next update window"
-    return (f"- **{r['vendor']} {r['product']}** ({r['cve']}): {sev} severity, {status}. "
+    product = r["product"]
+    name = product if product.lower().startswith(r["vendor"].split()[0].lower()) else f"{r['vendor']} {product}"
+    return (f"- **{name}** ({r['cve']}): {sev} severity, {status}. "
             f"{due.capitalize()}. [Vendor fix]({r['fix']})")
 
 

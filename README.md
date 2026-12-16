@@ -5,8 +5,8 @@
 
 2 new warnings for Cisco, Juniper or Palo Alto gear:
 
-- **Cisco Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software** (CVE-2026-131524): Critical severity, no attacks reported yet. Patch at your next update window. [Vendor fix](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV)
-- **Cisco Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software** (CVE-2026-131525): High severity, no attacks reported yet. Patch at your next update window. [Vendor fix](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x)
+- **Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software** (CVE-2026-131524): Critical severity, no attacks reported yet. Patch soon. [Vendor fix](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV)
+- **Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software** (CVE-2026-131525): High severity, no attacks reported yet. Patch at your next update window. [Vendor fix](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x)
 
 Last news before today: Monday, Dec 14, 2026, 2 warnings ([details](data/2026-12-14.md)).
 Checked Dec 16, 2026, 12:48 PM Eastern. [Today's full report](data/2026-12-16.md).
