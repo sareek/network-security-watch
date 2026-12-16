@@ -1,6 +1,6 @@
 {
-  "last_run": "2026-12-15T17:52:28Z",
-  "last_run_day": "2026-12-15",
+  "last_run": "2026-12-16T05:59:18Z",
+  "last_run_day": "2026-12-16",
   "seen": {
     "CVE-2026-0342": {
       "exploited": true,

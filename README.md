@@ -1,12 +1,12 @@
 # Network Security Watch
 
 <!-- TODAY:START -->
-### Today's news: Tuesday, Dec 15, 2026
+### Today's news: Wednesday, Dec 16, 2026
 
 Nothing new today. No new high or critical warnings for Cisco, Juniper or Palo Alto gear.
 
 Last news before today: Monday, Dec 14, 2026, 2 warnings ([details](data/2026-12-14.md)).
-Checked Dec 15, 2026, 12:52 PM Eastern. [Today's full report](data/2026-12-15.md).
+Checked Dec 16, 2026, 12:59 AM Eastern. [Today's full report](data/2026-12-16.md).
 
 _How to read this: **Severity** is the vendor's own rating (Critical is worst). **Attackers are already using it** means it is on CISA's Known Exploited list, so patch those first. **Vendor fix** opens the vendor's page with the fixed software versions._
 <!-- TODAY:END -->
@@ -14,8 +14,9 @@ _How to read this: **Severity** is the vendor's own rating (Critical is worst). 
 ## Browse by day
 
 <!-- DAYS:START -->
-- [Today (Tue, Dec 15, 2026)](data/2026-12-15.md): nothing new
-- [Yesterday (Mon, Dec 14, 2026)](data/2026-12-14.md): 2 warnings, 2 already being attacked
+- [Today (Wed, Dec 16, 2026)](data/2026-12-16.md): nothing new
+- [Yesterday (Tue, Dec 15, 2026)](data/2026-12-15.md): nothing new
+- [Mon, Dec 14, 2026](data/2026-12-14.md): 2 warnings, 2 already being attacked
 
 Older days: [all days](data/INDEX.md).
 <!-- DAYS:END -->
@@ -44,7 +45,7 @@ Older days: [all days](data/INDEX.md).
 ## All warnings
 
 <!-- WATCH:START -->
-_Last checked Dec 15, 2026, 12:52 PM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
+_Last checked Dec 16, 2026, 12:59 AM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
 
 | Date | Vendor | Product | CVE | Severity | Exploited? | Fix |
 |---|---|---|---|---|---|---|
