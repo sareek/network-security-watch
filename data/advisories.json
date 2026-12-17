@@ -48,5 +48,18 @@
     "summary": "A vulnerability in the remote access SSL VPN user authentication process of Cisco Secure Firewall ASA Software and Cisco Secure FTD Software could allow an unauthenticated, remote attacker to obtain a remote VPN SSL connection with no au...",
     "fix": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x",
     "recorded": "2026-12-16"
+  },
+  {
+    "cve": "CVE-2026-131524",
+    "published": "2026-12-16",
+    "vendor": "Cisco",
+    "product": "Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software",
+    "severity": "CRITICAL",
+    "score": 10.0,
+    "exploited": true,
+    "summary": "Newly added to CISA's exploited list. A vulnerability in the VPN web server of Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Cisco Secure Firewall Threat Defense (FTD) Software could allow an unauthenticated, remote attacker to execute arbitrary code o...",
+    "fix": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV",
+    "kev_due": "2026-12-19",
+    "recorded": "2026-12-17"
   }
 ]
