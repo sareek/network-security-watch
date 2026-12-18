@@ -1,14 +1,12 @@
 # Network Security Watch
 
 <!-- TODAY:START -->
-### Today's news: Thursday, Dec 17, 2026
+### Today's news: Friday, Dec 18, 2026
 
-1 new warning for Cisco, Juniper or Palo Alto gear:
+Nothing new today. No new high or critical warnings for Cisco, Juniper or Palo Alto gear.
 
-- **Cisco Secure Firewall Adaptive Security Appliance (ASA) Software, Cisco Secure Firewall Threat Defense (FTD) Software** (CVE-2026-131524): Critical severity, **attackers are already using it**. Cisa says patch by dec 19, 2026. [Vendor fix](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV)
-
-Last news before today: Wednesday, Dec 16, 2026, 2 warnings ([details](data/2026-12-16.md)).
-Checked Dec 17, 2026, 12:15 PM Eastern. [Today's full report](data/2026-12-17.md).
+Last news before today: Thursday, Dec 17, 2026, 1 warning ([details](data/2026-12-17.md)).
+Checked Dec 18, 2026, 6:42 AM Eastern. [Today's full report](data/2026-12-18.md).
 
 _How to read this: **Severity** is the vendor's own rating (Critical is worst). **Attackers are already using it** means it is on CISA's Known Exploited list, so patch those first. **Vendor fix** opens the vendor's page with the fixed software versions._
 <!-- TODAY:END -->
@@ -16,8 +14,9 @@ _How to read this: **Severity** is the vendor's own rating (Critical is worst). 
 ## Browse by day
 
 <!-- DAYS:START -->
-- [Today (Thu, Dec 17, 2026)](data/2026-12-17.md): 1 warning, 1 already being attacked
-- [Yesterday (Wed, Dec 16, 2026)](data/2026-12-16.md): 2 warnings
+- [Today (Fri, Dec 18, 2026)](data/2026-12-18.md): nothing new
+- [Yesterday (Thu, Dec 17, 2026)](data/2026-12-17.md): 1 warning, 1 already being attacked
+- [Wed, Dec 16, 2026](data/2026-12-16.md): 2 warnings
 - [Tue, Dec 15, 2026](data/2026-12-15.md): nothing new
 - [Mon, Dec 14, 2026](data/2026-12-14.md): 2 warnings, 2 already being attacked
 
@@ -48,7 +47,7 @@ Older days: [all days](data/INDEX.md).
 ## All warnings
 
 <!-- WATCH:START -->
-_Last checked Dec 17, 2026, 12:15 PM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
+_Last checked Dec 18, 2026, 6:42 AM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
 
 | Date | Vendor | Product | CVE | Severity | Exploited? | Fix |
 |---|---|---|---|---|---|---|
