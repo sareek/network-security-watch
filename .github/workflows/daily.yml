@@ -12,6 +12,10 @@ on:
       days:
         description: "Look-back window in days"
         default: "3"
+      only_if_not_run_today:
+        description: "Morning start from outside GitHub: do nothing if today's run already happened"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -39,7 +43,7 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           extra=""
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.only_if_not_run_today }}" = "true" ]; then
             extra="--scheduled"
           fi
           python scripts/watch.py --days "${{ github.event.inputs.days || '3' }}" $extra
