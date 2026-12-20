@@ -4,8 +4,9 @@
 
 Every day the watch ran, newest first. All dates are US Eastern.
 
-- [Today (Sat, Dec 19, 2026)](2026-12-19.md): nothing new
-- [Yesterday (Fri, Dec 18, 2026)](2026-12-18.md): nothing new
+- [Today (Sun, Dec 20, 2026)](2026-12-20.md): nothing new
+- [Yesterday (Sat, Dec 19, 2026)](2026-12-19.md): nothing new
+- [Fri, Dec 18, 2026](2026-12-18.md): nothing new
 - [Thu, Dec 17, 2026](2026-12-17.md): 1 warning, 1 already being attacked
 - [Wed, Dec 16, 2026](2026-12-16.md): 2 warnings
 - [Tue, Dec 15, 2026](2026-12-15.md): nothing new
