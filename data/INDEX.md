@@ -4,8 +4,9 @@
 
 Every day the watch ran, newest first. All dates are US Eastern.
 
-- [Today (Sun, Dec 27, 2026)](2026-12-27.md): nothing new
-- [Yesterday (Sat, Dec 26, 2026)](2026-12-26.md): nothing new
+- [Today (Mon, Dec 28, 2026)](2026-12-28.md): nothing new
+- [Yesterday (Sun, Dec 27, 2026)](2026-12-27.md): nothing new
+- [Sat, Dec 26, 2026](2026-12-26.md): nothing new
 - [Fri, Dec 25, 2026](2026-12-25.md): nothing new
 - [Thu, Dec 24, 2026](2026-12-24.md): nothing new
 - [Wed, Dec 23, 2026](2026-12-23.md): nothing new
