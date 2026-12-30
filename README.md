@@ -1,12 +1,12 @@
 # Network Security Watch
 
 <!-- TODAY:START -->
-### Today's news: Tuesday, Dec 29, 2026
+### Today's news: Wednesday, Dec 30, 2026
 
 Nothing new today. No new high or critical warnings for Cisco, Juniper or Palo Alto gear.
 
 Last news before today: Thursday, Dec 17, 2026, 1 warning ([details](data/2026-12-17.md)).
-Checked Dec 29, 2026, 6:42 AM Eastern. [Today's full report](data/2026-12-29.md).
+Checked Dec 30, 2026, 6:42 AM Eastern. [Today's full report](data/2026-12-30.md).
 
 _How to read this: **Severity** is the vendor's own rating (Critical is worst). **Attackers are already using it** means it is on CISA's Known Exploited list, so patch those first. **Vendor fix** opens the vendor's page with the fixed software versions._
 <!-- TODAY:END -->
@@ -14,8 +14,9 @@ _How to read this: **Severity** is the vendor's own rating (Critical is worst). 
 ## Browse by day
 
 <!-- DAYS:START -->
-- [Today (Tue, Dec 29, 2026)](data/2026-12-29.md): nothing new
-- [Yesterday (Mon, Dec 28, 2026)](data/2026-12-28.md): nothing new
+- [Today (Wed, Dec 30, 2026)](data/2026-12-30.md): nothing new
+- [Yesterday (Tue, Dec 29, 2026)](data/2026-12-29.md): nothing new
+- [Mon, Dec 28, 2026](data/2026-12-28.md): nothing new
 - [Sun, Dec 27, 2026](data/2026-12-27.md): nothing new
 - [Sat, Dec 26, 2026](data/2026-12-26.md): nothing new
 - [Fri, Dec 25, 2026](data/2026-12-25.md): nothing new
@@ -27,7 +28,6 @@ _How to read this: **Severity** is the vendor's own rating (Critical is worst). 
 - [Sat, Dec 19, 2026](data/2026-12-19.md): nothing new
 - [Fri, Dec 18, 2026](data/2026-12-18.md): nothing new
 - [Thu, Dec 17, 2026](data/2026-12-17.md): 1 warning, 1 already being attacked
-- [Wed, Dec 16, 2026](data/2026-12-16.md): 2 warnings
 
 Older days: [all days](data/INDEX.md).
 <!-- DAYS:END -->
@@ -56,7 +56,7 @@ Older days: [all days](data/INDEX.md).
 ## All warnings
 
 <!-- WATCH:START -->
-_Last checked Dec 29, 2026, 6:42 AM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
+_Last checked Dec 30, 2026, 6:42 AM Eastern. Date is the day each warning was added here (Eastern). Newest first, last 60 rows. Full list in [data/advisories.json](data/advisories.json)._
 
 | Date | Vendor | Product | CVE | Severity | Exploited? | Fix |
 |---|---|---|---|---|---|---|
